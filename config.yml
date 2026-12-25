@@ -1,0 +1,35 @@
+# ============================================================
+#  THIS IS THE ONLY FILE YOU NEED TO EDIT.
+#  Keep the spacing and the quotes as they are; change the text inside them.
+# ============================================================
+
+# ---- 1. WHAT JOBS DO YOU WANT? -----------------------------
+# Each block starting with "- keywords" is one LinkedIn search.
+# To add another search, copy a whole block and paste it below.
+searches:
+  - keywords: "Software Engineer New Grad"   # what you'd type in LinkedIn's search box
+    location: "United States"                # a city, state or country, e.g. "New York, NY"
+
+  # - keywords: "Data Analyst"
+  #   location: "London, United Kingdom"
+
+# ---- 2. HOW RECENT? ----------------------------------------
+# Only look at jobs posted in the last X hours. 24 is a good default.
+posted_within_hours: 24
+
+# ---- 3. FILTER BY JOB TITLE (optional) ---------------------
+# Only alert me if the title contains at least ONE of these. [] means no filter.
+#   Example: ["new grad", "junior", "entry level"]
+title_must_include: []
+
+# Never alert me if the title contains ANY of these. [] means no filter.
+#   Example: ["senior", "staff", "principal", "manager"]
+title_must_not_include: ["senior", "sr", "staff", "principal"]
+
+# ---- 4. COMPANIES TO SKIP (optional) -----------------------
+# Exact company names as LinkedIn shows them. Capital letters don't matter.
+skip_companies: ["Lensa", "Jobs via Dice"]
+
+# ---- 5. MESSAGE LIMIT --------------------------------------
+# Most messages to send in one run. Any extra jobs are sent on the next run.
+max_alerts_per_run: 25

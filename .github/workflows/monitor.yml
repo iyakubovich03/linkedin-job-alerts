@@ -1,0 +1,76 @@
+name: Job Alerts
+
+on:
+  schedule:
+    # Every hour, at 17 minutes past. GitHub often runs scheduled jobs late or skips some.
+    # Every 3 hours would be: "17 */3 * * *"
+    - cron: "17 * * * *"
+
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What to do"
+        type: choice
+        default: test
+        options:
+          - test
+          - preview
+          - run
+
+permissions:
+  contents: write
+
+# Never let two runs overlap, or the same job could be sent twice
+concurrency:
+  group: job-alerts
+
+jobs:
+  job-alerts:
+    # The schedule is off in the original template; it works in your own copy.
+    if: github.event_name == 'workflow_dispatch' || github.repository != 'iyakubovich03/linkedin-job-alerts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MODE: ${{ inputs.mode || 'run' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Set up Chrome
+        if: env.MODE != 'test'
+        id: chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          install-chromedriver: true
+
+      - name: Job alerts
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+          CHROMEDRIVER_BIN: ${{ steps.chrome.outputs.chromedriver-path }}
+        run: python -u monitor.py "$MODE"
+
+      # Remember which jobs were already sent, even if a later message failed
+      - name: Save sent jobs
+        if: always() && env.MODE == 'run'
+        run: |
+          git add state/seen.json
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update sent jobs"
+          git pull --rebase
+          git push
